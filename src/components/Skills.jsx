@@ -132,7 +132,7 @@ export default function Skills() {
         </div>
       </Reveal>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 justify-center">
         {filteredSkills.map((skill, idx) => {
           const SkillIcon = getSkillIcon(skill);
 
@@ -147,7 +147,7 @@ export default function Skills() {
 
           return (
             <Reveal key={skill.name} delay={(idx % 6) * 60}>
-              <div className="group rounded-2xl bg-white/[0.03] backdrop-blur-sm hover:bg-white/[0.06] border border-white/10 hover:border-violet-500/40 p-5 transition-all duration-300">
+              <div className="w-[350px] sm:cols-2 sm:w-[auto] md:cols-2 md:w-[auto] group rounded-2xl bg-white/[0.03] backdrop-blur-sm hover:bg-white/[0.06] border border-white/10 hover:border-violet-500/40 p-5 transition-all duration-300">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div

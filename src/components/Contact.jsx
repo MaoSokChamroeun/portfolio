@@ -15,7 +15,7 @@ export default function Contact() {
     <section id="contact" className="py-16 border-t border-white/[0.07]">
       <Reveal>
         <div className="rounded-3xl bg-gradient-to-br from-violet-950/40 via-[#0d1222]/95 to-cyan-950/40 backdrop-blur-md border border-white/15 p-8 sm:p-12 relative overflow-hidden">
-          <div className="grid lg:grid-cols-12 gap-10 items-center relative z-10">
+          <div className="grid lg:grid-cols-12 gap-10 items-center relative z-10 justify-center">
             <div className="lg:col-span-7 space-y-5">
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-400">
                 <Terminal className="w-4 h-4" />
@@ -28,8 +28,8 @@ export default function Contact() {
                 Looking for someone strong in Digital Marketing, TikTok/Facebook Boosting, Content Scripts &amp; Strategy, AI Research, Video Editing, or Web Dev in Phnom Penh? Reach out below.
               </p>
 
-              <div className="grid sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-2xl bg-black/30 border border-white/10 flex items-center justify-between">
+              <div className="grid sm:grid-cols-2 gap-4 pt-2 w-[300px] sm:w-[auto] md:w-[auto] lg:[w-auto] items-center justify-center">
+                <div className="p-4 rounded-2xl bg-black/30 border w-[300px] sm:w-[auto] md:w-[auto] lg:[w-auto] border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center text-violet-300">
                       <Phone className="w-5 h-5" />
@@ -52,7 +52,7 @@ export default function Contact() {
                   </button>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-black/30 border border-white/10 flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-black/30 border border-white/10 flex items-center justify-between w-[300px] sm:w-[auto] md:w-[auto] lg:[w-auto]">
                   <div className="flex items-center gap-3 overflow-hidden">
                     <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-300 shrink-0">
                       <Mail className="w-5 h-5" />
