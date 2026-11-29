@@ -4,9 +4,27 @@ import { Play, Pause, Volume2, VolumeX, ChevronLeft, ChevronRight, Film } from '
 // Global event so only one video plays at a time on mobile/desktop
 const ACTIVE_VIDEO_EVENT = 'portfolio:active-video';
 
+// Derive a fast JPG thumbnail from Cloudinary video URLs if no explicit thumbnail is passed
+function getAutoThumbnail(videoSrc, explicitThumb) {
+  if (explicitThumb) return explicitThumb;
+  if (!videoSrc || typeof videoSrc !== 'string') return '';
+
+  if (videoSrc.includes('res.cloudinary.com') && videoSrc.includes('/video/upload/')) {
+    const withTransform = videoSrc.replace(
+      '/video/upload/',
+      '/video/upload/so_1,w_480,h_854,c_fill,f_jpg,q_auto/'
+    );
+    return withTransform.replace(/\.(mp4|mov|webm|m4v)(\?.*)?$/i, '.jpg$2');
+  }
+
+  return '';
+}
+
 function TwoVideoSlot({
   slotKey,
   videoSrc,
+  thumbnailSrc,
+  videoTitle,
   numberLabel,
   isMuted,
   onToggleMute,
@@ -17,14 +35,21 @@ function TwoVideoSlot({
   const cardRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [thumbError, setThumbError] = useState(false);
+
+  const resolvedThumb = useMemo(
+    () => getAutoThumbnail(videoSrc, thumbnailSrc),
+    [videoSrc, thumbnailSrc]
+  );
 
   useEffect(() => {
     setIsPlaying(false);
     setHasError(false);
+    setThumbError(false);
     if (progressBarRef.current) {
       progressBarRef.current.style.width = '0%';
     }
-  }, [videoSrc]);
+  }, [videoSrc, thumbnailSrc]);
 
   // Pause if another video starts playing
   useEffect(() => {
@@ -67,7 +92,6 @@ function TwoVideoSlot({
     if (vid.paused) {
       window.dispatchEvent(new CustomEvent(ACTIVE_VIDEO_EVENT, { detail: slotKey }));
       try {
-        // Load on demand when user taps Play for smoother mobile performance
         if (vid.readyState === 0) {
           vid.load();
         }
@@ -90,24 +114,39 @@ function TwoVideoSlot({
     bar.style.width = `${pct}%`;
   };
 
+  const showThumbnail = !isPlaying && resolvedThumb && !thumbError;
+
   return (
     <div
       ref={cardRef}
       className="rounded-2xl overflow-hidden border border-white/15 bg-slate-950 relative"
     >
       <div className="relative aspect-[9/16] max-h-64 w-full mx-auto flex flex-col justify-between overflow-hidden">
-        {/* Background gradient so it never looks like a harsh empty void */}
+        {/* Ambient gradient fallback */}
         <div
           className={`absolute inset-0 bg-gradient-to-br ${
-            fallbackGradient || 'from-slate-800 via-slate-900 to-black'
-          } opacity-60 pointer-events-none`}
+            fallbackGradient || 'from-rose-500/20 via-slate-900 to-cyan-500/20'
+          } opacity-75 pointer-events-none`}
         />
 
+        {/* Thumbnail image shown before playing (fast & mobile-safe) */}
+        {showThumbnail && (
+          <img
+            src={resolvedThumb}
+            alt={videoTitle || `Reel #${numberLabel}`}
+            loading="lazy"
+            onError={() => setThumbError(true)}
+            className="absolute inset-0 z-[1] w-full h-full object-cover pointer-events-none"
+          />
+        )}
+
+        {/* Video element */}
         {!hasError ? (
           <video
             key={videoSrc}
             ref={videoRef}
             src={videoSrc}
+            poster={resolvedThumb || undefined}
             preload="none"
             loop
             muted={isMuted}
@@ -119,13 +158,15 @@ function TwoVideoSlot({
               setIsPlaying(false);
             }}
             onTimeUpdate={handleTimeUpdate}
-            className="relative z-[1] w-full h-full object-cover"
+            className={`relative z-[1] w-full h-full object-cover ${
+              showThumbnail ? 'opacity-0' : 'opacity-100'
+            }`}
           />
         ) : (
           <div className="relative z-[1] my-auto px-3 text-center space-y-1.5">
             <Film className="w-5 h-5 text-rose-400 mx-auto" />
             <p className="text-[11px] font-mono text-slate-300">
-              Preview unavailable on this device
+              {videoTitle || `Reel #${numberLabel}`}
             </p>
           </div>
         )}
@@ -138,7 +179,7 @@ function TwoVideoSlot({
             aria-label={`Play reel #${numberLabel}`}
             className="absolute inset-0 z-[2] flex items-center justify-center bg-black/25 active:bg-black/40 transition-colors"
           >
-            <span className="w-11 h-11 rounded-full bg-black/70 border border-white/25 flex items-center justify-center text-white shadow-lg">
+            <span className="w-11 h-11 rounded-full bg-black/75 border border-white/25 flex items-center justify-center text-white shadow-lg">
               <Play className="w-4 h-4 fill-current ml-0.5" />
             </span>
           </button>
@@ -224,7 +265,14 @@ export default function VideoProjectDisplay({ project }) {
       return project.videos.filter((v) => Boolean(v?.src));
     }
     if (project?.videoUrl) {
-      return [{ id: 'default', title: project.title, src: project.videoUrl }];
+      return [
+        {
+          id: 'default',
+          title: project.title,
+          src: project.videoUrl,
+          thumbnail: project.thumbnail || project.poster || '',
+        },
+      ];
     }
     return [];
   }, [isGraphicDesign, project]);
@@ -347,6 +395,8 @@ export default function VideoProjectDisplay({ project }) {
                 key={slotKey}
                 slotKey={slotKey}
                 videoSrc={vid.src}
+                thumbnailSrc={vid.thumbnail || vid.poster || project?.thumbnail || ''}
+                videoTitle={vid.title}
                 numberLabel={actualIdx + 1}
                 isMuted={isMuted}
                 onToggleMute={toggleMute}
