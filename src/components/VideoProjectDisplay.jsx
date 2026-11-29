@@ -1,13 +1,45 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Play, Pause, Volume2, VolumeX, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, ChevronLeft, ChevronRight, Film } from 'lucide-react';
 
-function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
+// Global event so only one video plays at a time on mobile/desktop
+const ACTIVE_VIDEO_EVENT = 'portfolio:active-video';
+
+function TwoVideoSlot({
+  slotKey,
+  videoSrc,
+  numberLabel,
+  isMuted,
+  onToggleMute,
+  fallbackGradient,
+}) {
   const videoRef = useRef(null);
   const progressBarRef = useRef(null);
   const cardRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
-  // Pause automatically when scrolled off-screen to save CPU/GPU
+  useEffect(() => {
+    setIsPlaying(false);
+    setHasError(false);
+    if (progressBarRef.current) {
+      progressBarRef.current.style.width = '0%';
+    }
+  }, [videoSrc]);
+
+  // Pause if another video starts playing
+  useEffect(() => {
+    const handleOtherPlay = (e) => {
+      if (e.detail !== slotKey && videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+
+    window.addEventListener(ACTIVE_VIDEO_EVENT, handleOtherPlay);
+    return () => window.removeEventListener(ACTIVE_VIDEO_EVENT, handleOtherPlay);
+  }, [slotKey]);
+
+  // Pause automatically when scrolled off-screen
   useEffect(() => {
     const el = cardRef.current;
     const vid = videoRef.current;
@@ -20,7 +52,7 @@ function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
           setIsPlaying(false);
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.15 }
     );
 
     observer.observe(el);
@@ -30,10 +62,15 @@ function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
   const togglePlay = async (e) => {
     e.stopPropagation();
     const vid = videoRef.current;
-    if (!vid) return;
+    if (!vid || hasError) return;
 
     if (vid.paused) {
+      window.dispatchEvent(new CustomEvent(ACTIVE_VIDEO_EVENT, { detail: slotKey }));
       try {
+        // Load on demand when user taps Play for smoother mobile performance
+        if (vid.readyState === 0) {
+          vid.load();
+        }
         await vid.play();
         setIsPlaying(true);
       } catch {
@@ -56,36 +93,71 @@ function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
   return (
     <div
       ref={cardRef}
-      className="rounded-2xl overflow-hidden border border-white/15 bg-black/70 relative group"
+      className="rounded-2xl overflow-hidden border border-white/15 bg-slate-950 relative"
     >
-      <div className="relative aspect-[9/16] max-h-72 w-full mx-auto flex flex-col justify-between overflow-hidden">
-        <video
-          key={videoSrc}
-          ref={videoRef}
-          src={videoSrc}
-          preload="metadata"
-          loop
-          muted={isMuted}
-          playsInline
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
-          onTimeUpdate={handleTimeUpdate}
-          className="w-full h-full object-cover"
+      <div className="relative aspect-[9/16] max-h-64 w-full mx-auto flex flex-col justify-between overflow-hidden">
+        {/* Background gradient so it never looks like a harsh empty void */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-br ${
+            fallbackGradient || 'from-slate-800 via-slate-900 to-black'
+          } opacity-60 pointer-events-none`}
         />
 
-        <div className="relative z-10 p-2.5 flex items-center justify-between text-[10px] font-mono pointer-events-none">
-          <span className="px-2 py-0.5 rounded bg-black/70 text-white font-bold border border-white/15">
+        {!hasError ? (
+          <video
+            key={videoSrc}
+            ref={videoRef}
+            src={videoSrc}
+            preload="none"
+            loop
+            muted={isMuted}
+            playsInline
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onError={() => {
+              setHasError(true);
+              setIsPlaying(false);
+            }}
+            onTimeUpdate={handleTimeUpdate}
+            className="relative z-[1] w-full h-full object-cover"
+          />
+        ) : (
+          <div className="relative z-[1] my-auto px-3 text-center space-y-1.5">
+            <Film className="w-5 h-5 text-rose-400 mx-auto" />
+            <p className="text-[11px] font-mono text-slate-300">
+              Preview unavailable on this device
+            </p>
+          </div>
+        )}
+
+        {/* Center tap-to-play button when paused */}
+        {!isPlaying && !hasError && (
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={`Play reel #${numberLabel}`}
+            className="absolute inset-0 z-[2] flex items-center justify-center bg-black/25 active:bg-black/40 transition-colors"
+          >
+            <span className="w-11 h-11 rounded-full bg-black/70 border border-white/25 flex items-center justify-center text-white shadow-lg">
+              <Play className="w-4 h-4 fill-current ml-0.5" />
+            </span>
+          </button>
+        )}
+
+        <div className="relative z-10 p-2 flex items-center justify-between text-[10px] font-mono pointer-events-none">
+          <span className="px-2 py-0.5 rounded bg-black/75 text-white font-bold border border-white/15">
             #{numberLabel}
           </span>
         </div>
 
-        <div className="relative z-10 p-2.5 bg-gradient-to-t from-black/90 to-transparent space-y-2">
+        <div className="relative z-10 p-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent space-y-1.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={togglePlay}
-                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
+                disabled={hasError}
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-40 flex items-center justify-center text-white transition-colors"
                 title={isPlaying ? 'Pause Video' : 'Play Video'}
               >
                 {isPlaying ? (
@@ -98,7 +170,8 @@ function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
               <button
                 type="button"
                 onClick={onToggleMute}
-                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
+                disabled={hasError}
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-40 flex items-center justify-center text-white transition-colors"
                 title={isMuted ? 'Unmute' : 'Mute'}
               >
                 {isMuted ? (
@@ -258,7 +331,7 @@ export default function VideoProjectDisplay({ project }) {
     );
   }
 
-  // 2. Real Video Grid View (2 Videos at a Time)
+  // 2. Real Video Grid View (2 Videos at a Time, 1 Playing at a Time)
   if (hasRealVideo) {
     const canPrev = pageStart > 0;
     const canNext = pageStart + 2 < videoList.length;
@@ -268,13 +341,16 @@ export default function VideoProjectDisplay({ project }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {twoVideos.map((vid, localIdx) => {
             const actualIdx = pageStart + localIdx;
+            const slotKey = `${project?.id || project?.title || 'proj'}-${vid.id ?? actualIdx}`;
             return (
               <TwoVideoSlot
-                key={vid.id ?? actualIdx}
+                key={slotKey}
+                slotKey={slotKey}
                 videoSrc={vid.src}
                 numberLabel={actualIdx + 1}
                 isMuted={isMuted}
                 onToggleMute={toggleMute}
+                fallbackGradient={project?.gradient}
               />
             );
           })}
@@ -325,10 +401,10 @@ export default function VideoProjectDisplay({ project }) {
   const currentScene = scenes[reelSceneIdx];
 
   return (
-    <div className="mb-5 rounded-2xl overflow-hidden border border-white/15 bg-black/70 relative group">
-      <div className="relative aspect-[9/16] max-h-72 w-full mx-auto flex flex-col justify-between overflow-hidden">
+    <div className="mb-5 rounded-2xl overflow-hidden border border-white/15 bg-black/70 relative">
+      <div className="relative aspect-[9/16] max-h-64 w-full mx-auto flex flex-col justify-between overflow-hidden">
         <div
-          className={`absolute inset-0 bg-gradient-to-br ${currentScene.gradient} opacity-65 transition-all duration-700 scale-105`}
+          className={`absolute inset-0 bg-gradient-to-br ${currentScene.gradient} opacity-65 transition-all duration-700`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/50" />
 
