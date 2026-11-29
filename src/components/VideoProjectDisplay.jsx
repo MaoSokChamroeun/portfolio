@@ -1,44 +1,79 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Play, Pause, Volume2, VolumeX, ChevronLeft, ChevronRight } from 'lucide-react';
 
 function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
   const videoRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [progress, setProgress] = useState(0);
+  const progressBarRef = useRef(null);
+  const cardRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  const togglePlay = (e) => {
+  // Pause automatically when scrolled off-screen to save CPU/GPU
+  useEffect(() => {
+    const el = cardRef.current;
+    const vid = videoRef.current;
+    if (!el || !vid || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting && !vid.paused) {
+          vid.pause();
+          setIsPlaying(false);
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [videoSrc]);
+
+  const togglePlay = async (e) => {
     e.stopPropagation();
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
-      videoRef.current.play();
-      setIsPlaying(true);
+    const vid = videoRef.current;
+    if (!vid) return;
+
+    if (vid.paused) {
+      try {
+        await vid.play();
+        setIsPlaying(true);
+      } catch {
+        setIsPlaying(false);
+      }
     } else {
-      videoRef.current.pause();
+      vid.pause();
       setIsPlaying(false);
     }
   };
 
+  const handleTimeUpdate = () => {
+    const vid = videoRef.current;
+    const bar = progressBarRef.current;
+    if (!vid || !bar || !vid.duration) return;
+    const pct = Math.min(100, Math.max(0, (vid.currentTime / vid.duration) * 100));
+    bar.style.width = `${pct}%`;
+  };
+
   return (
-    <div className="rounded-2xl overflow-hidden border border-white/15 bg-black/70 relative group">
+    <div
+      ref={cardRef}
+      className="rounded-2xl overflow-hidden border border-white/15 bg-black/70 relative group"
+    >
       <div className="relative aspect-[9/16] max-h-72 w-full mx-auto flex flex-col justify-between overflow-hidden">
         <video
           key={videoSrc}
           ref={videoRef}
           src={videoSrc}
-          autoPlay
+          preload="metadata"
           loop
           muted={isMuted}
           playsInline
-          onTimeUpdate={() => {
-            if (!videoRef.current || !videoRef.current.duration) return;
-            setProgress(
-              (videoRef.current.currentTime / videoRef.current.duration) * 100
-            );
-          }}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onTimeUpdate={handleTimeUpdate}
           className="w-full h-full object-cover"
         />
 
-        <div className="relative z-10 p-2.5 flex items-center justify-between text-[10px] font-mono">
+        <div className="relative z-10 p-2.5 flex items-center justify-between text-[10px] font-mono pointer-events-none">
           <span className="px-2 py-0.5 rounded bg-black/70 text-white font-bold border border-white/15">
             #{numberLabel}
           </span>
@@ -50,7 +85,7 @@ function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
               <button
                 type="button"
                 onClick={togglePlay}
-                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md flex items-center justify-center text-white transition-colors"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
                 title={isPlaying ? 'Pause Video' : 'Play Video'}
               >
                 {isPlaying ? (
@@ -63,7 +98,7 @@ function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
               <button
                 type="button"
                 onClick={onToggleMute}
-                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md flex items-center justify-center text-white transition-colors"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
                 title={isMuted ? 'Unmute' : 'Mute'}
               >
                 {isMuted ? (
@@ -79,8 +114,8 @@ function TwoVideoSlot({ videoSrc, numberLabel, isMuted, onToggleMute }) {
 
           <div className="w-full h-1 rounded-full bg-white/20 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-cyan-400 transition-all duration-150"
-              style={{ width: `${progress}%` }}
+              ref={progressBarRef}
+              className="h-full w-0 bg-gradient-to-r from-rose-500 via-amber-400 to-cyan-400 transition-[width] duration-150"
             />
           </div>
         </div>
@@ -102,23 +137,31 @@ export default function VideoProjectDisplay({ project }) {
     project?.type?.toLowerCase() === 'graphic-design' ||
     project?.type?.toLowerCase() === 'poster';
 
-  const imageList =
-    Array.isArray(project?.images) && project.images.length > 0
-      ? project.images.filter(Boolean)
-      : project?.image || project?.poster || project?.thumbnail
-      ? [project.image || project.poster || project.thumbnail]
-      : [];
+  const imageList = useMemo(() => {
+    if (Array.isArray(project?.images) && project.images.length > 0) {
+      return project.images.filter(Boolean);
+    }
+    const single = project?.image || project?.poster || project?.thumbnail;
+    return single ? [single] : [];
+  }, [project]);
 
-  const videoList =
-    !isGraphicDesign && Array.isArray(project?.videos) && project.videos.length > 0
-      ? project.videos.filter((v) => Boolean(v.src))
-      : !isGraphicDesign && project?.videoUrl
-      ? [{ id: 'default', title: project.title, src: project.videoUrl }]
-      : [];
+  const videoList = useMemo(() => {
+    if (isGraphicDesign) return [];
+    if (Array.isArray(project?.videos) && project.videos.length > 0) {
+      return project.videos.filter((v) => Boolean(v?.src));
+    }
+    if (project?.videoUrl) {
+      return [{ id: 'default', title: project.title, src: project.videoUrl }];
+    }
+    return [];
+  }, [isGraphicDesign, project]);
 
   const hasRealVideo = videoList.length > 0;
   const twoVideos = videoList.slice(pageStart, pageStart + 2);
-  const scenes = Array.isArray(project?.scenes) ? project.scenes : [];
+  const scenes = useMemo(
+    () => (Array.isArray(project?.scenes) ? project.scenes : []),
+    [project]
+  );
 
   useEffect(() => {
     setPageStart(0);
@@ -162,6 +205,7 @@ export default function VideoProjectDisplay({ project }) {
               <img
                 src={currentImage}
                 alt={`${project?.title || 'Graphic Design'} ${imageIdx + 1}`}
+                loading="lazy"
                 className="w-full max-h-80 object-contain mx-auto"
               />
               {imageList.length > 1 && (
@@ -301,7 +345,7 @@ export default function VideoProjectDisplay({ project }) {
           <div className="inline-block px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
             {currentScene.caption}
           </div>
-          <p className="text-[11px] text-white/95 bg-black/55 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-white/10 leading-snug">
+          <p className="text-[11px] text-white/95 bg-black/55 px-2.5 py-1.5 rounded-xl border border-white/10 leading-snug">
             {currentScene.visualNote}
           </p>
         </div>
