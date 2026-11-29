@@ -316,7 +316,7 @@ export const projects = [
     ],
   },
   {
-    title: 'ROSE | BEAUTY',
+    title: 'Dc. Boost | CLINIC',
     category: 'Video Editing',
     filterKey: 'video',
     duration: '0:58 • 9:16 Vertical',
@@ -368,8 +368,157 @@ export const projects = [
       },
     ],
   },
+  {
+    title: 'Khouch Kimleang | FASHION SHOP',
+    category: 'Video Editing',
+    filterKey: 'video',
+    duration: '0:58 • 9:16 Vertical',
+    badge: 'Senior CapCut Edit',
+    videoUrl: pVideo[0]?.video || null,
+    videos: [
+      {
+        id: 14,
+        title: 'Promote Reel',
+        src: pVideo[13]?.video || null,
+      },
+      {
+        id: 15,
+        title: 'Promote Reel',
+        src: pVideo[14]?.video || null,
+      },
 
-
+    ],
+    description:
+      'High-retention commercial video edited in CapCut featuring bold Khmer kinetic captions, custom skincare callout badges, split-screen before/after transformation cuts, and crisp audio pacing.',
+    tech: ['CapCut Pro', 'Khmer Kinetic Subtitles', 'Split-Screen FX', 'Sound Design'],
+    gradient: 'from-rose-500/25 via-fuchsia-500/15 to-amber-500/20',
+    accent: 'text-rose-400',
+    icon: Video,
+    isVideoProject: true,
+    scenes: [
+      {
+        time: '00:00 - 00:12',
+        label: 'Hook & Product Spotlight',
+        caption: 'ផលិតផលល្អប្រើបានគ្រប់ប្រភេទស្បែក ✨',
+        visualNote: 'Studio mic presenter + floating skincare badges & purple curtain backdrop',
+        gradient: 'from-violet-600 via-fuchsia-600 to-rose-500',
+      },
+      {
+        time: '00:13 - 00:34',
+        label: 'Video Editing Showcase',
+        caption: 'បន្តឹងស្បែកមុខ បំបាត់ស្នាមជ្រួញ ឃើញលទ្ធផលភ្លាមៗ',
+        visualNote: 'In-clinic treatment B-roll with animated gold & white lower-thirds',
+        gradient: 'from-amber-600 via-orange-600 to-rose-600',
+      },
+      {
+        time: '00:35 - 00:58',
+        label: 'Before / After Split Comparison & CTA',
+        caption: 'បញ្ចុះតម្លៃពិសេស 50% នៅ Jeerina Klinik!',
+        visualNote: 'Dynamic vertical split-screen comparison + promo CTA pop-up',
+        gradient: 'from-cyan-600 via-blue-600 to-indigo-600',
+      },
+    ],
+  },
+{
+    title: 'CEO SAKURA WHITE CARE',
+    category: 'Video Editing',
+    filterKey: 'video',
+    duration: '0:58 • 9:16 Vertical',
+    badge: 'Senior CapCut Edit',
+    videoUrl: pVideo[0]?.video || null,
+    videos: [
+      {
+        id: 16,
+        title: 'Promote Reel',
+        src: pVideo[15]?.video || null,
+      },
+      {
+        id: 17,
+        title: 'Promote Reel',
+        src: pVideo[16]?.video || null,
+      },
+    ],
+    description:
+      'High-retention commercial video edited in CapCut featuring bold Khmer kinetic captions, custom skincare callout badges, split-screen before/after transformation cuts, and crisp audio pacing.',
+    tech: ['CapCut Pro', 'Khmer Kinetic Subtitles', 'Split-Screen FX', 'Sound Design'],
+    gradient: 'from-rose-500/25 via-fuchsia-500/15 to-amber-500/20',
+    accent: 'text-rose-400',
+    icon: Video,
+    isVideoProject: true,
+    scenes: [
+      {
+        time: '00:00 - 00:12',
+        label: 'Hook & Product Spotlight',
+        caption: 'ផលិតផលល្អប្រើបានគ្រប់ប្រភេទស្បែក ✨',
+        visualNote: 'Studio mic presenter + floating skincare badges & purple curtain backdrop',
+        gradient: 'from-violet-600 via-fuchsia-600 to-rose-500',
+      },
+      {
+        time: '00:13 - 00:34',
+        label: 'Video Editing Showcase',
+        caption: 'បន្តឹងស្បែកមុខ បំបាត់ស្នាមជ្រួញ ឃើញលទ្ធផលភ្លាមៗ',
+        visualNote: 'In-clinic treatment B-roll with animated gold & white lower-thirds',
+        gradient: 'from-amber-600 via-orange-600 to-rose-600',
+      },
+      {
+        time: '00:35 - 00:58',
+        label: 'Before / After Split Comparison & CTA',
+        caption: 'បញ្ចុះតម្លៃពិសេស 50% នៅ Jeerina Klinik!',
+        visualNote: 'Dynamic vertical split-screen comparison + promo CTA pop-up',
+        gradient: 'from-cyan-600 via-blue-600 to-indigo-600',
+      },
+    ],
+  },
+{
+    title: 'VECTOR BRAND',
+    category: 'Video Editing',
+    filterKey: 'video',
+    duration: '0:58 • 9:16 Vertical',
+    badge: 'Senior CapCut Edit',
+    videoUrl: pVideo[0]?.video || null,
+    videos: [
+      {
+        id: 18,
+        title: 'Promote Reel',
+        src: pVideo[17]?.video || null,
+      },
+      {
+        id: 19,
+        title: 'Promote Reel',
+        src: pVideo[18]?.video || null,
+      },
+    ],
+    description:
+      'High-retention commercial video edited in CapCut featuring bold Khmer kinetic captions, custom skincare callout badges, split-screen before/after transformation cuts, and crisp audio pacing.',
+    tech: ['CapCut Pro', 'Khmer Kinetic Subtitles', 'Split-Screen FX', 'Sound Design'],
+    gradient: 'from-rose-500/25 via-fuchsia-500/15 to-amber-500/20',
+    accent: 'text-rose-400',
+    icon: Video,
+    isVideoProject: true,
+    scenes: [
+      {
+        time: '00:00 - 00:12',
+        label: 'Hook & Product Spotlight',
+        caption: 'ផលិតផលល្អប្រើបានគ្រប់ប្រភេទស្បែក ✨',
+        visualNote: 'Studio mic presenter + floating skincare badges & purple curtain backdrop',
+        gradient: 'from-violet-600 via-fuchsia-600 to-rose-500',
+      },
+      {
+        time: '00:13 - 00:34',
+        label: 'Video Editing Showcase',
+        caption: 'បន្តឹងស្បែកមុខ បំបាត់ស្នាមជ្រួញ ឃើញលទ្ធផលភ្លាមៗ',
+        visualNote: 'In-clinic treatment B-roll with animated gold & white lower-thirds',
+        gradient: 'from-amber-600 via-orange-600 to-rose-600',
+      },
+      {
+        time: '00:35 - 00:58',
+        label: 'Before / After Split Comparison & CTA',
+        caption: 'បញ្ចុះតម្លៃពិសេស 50% នៅ Jeerina Klinik!',
+        visualNote: 'Dynamic vertical split-screen comparison + promo CTA pop-up',
+        gradient: 'from-cyan-600 via-blue-600 to-indigo-600',
+      },
+    ],
+  },
 
 
 

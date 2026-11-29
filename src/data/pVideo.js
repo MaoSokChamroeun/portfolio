@@ -1,70 +1,83 @@
 
-import video1 from '../assets/Promote.mp4'
-import video2 from '../assets/give.mp4'
-import video3 from '../assets/1.mp4'
-import video4 from '../assets/3.mp4'
-import video5 from '../assets/2.MP4'
-import video6 from '../assets/4.MP4'
-import video7 from '../assets/5.mp4'
-import video8 from '../assets/6.mp4'
-import video9 from '../assets/7.mp4'
-import video10 from '../assets/8.mp4'
-import video11 from '../assets/9.mp4' 
-import video12 from '../assets/10.mp4' 
-import video13 from '../assets/11.mp4' 
+
 const pVideo = [
   {
     id: 1,
-    video: video1,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944399/give.mp4",
   },
    {
     id: 2,
-    video: video2,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944629/05.mp4",
   },
   {
-    id : 3,
-    video : video3
+    id: 3,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944228/3.mp4",
   },
   {
-    id : 4,
-    video : video4
+    id: 4,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944167/1.mp4",
   },
   {
-    id : 5,
-    video : video5
+    id: 5,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944253/4.mp4",
   },
   {
-    id : 6,
-    video : video6
+    id: 6,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944200/2.mp4",
   },
   {
-    id : 7,
-    video : video7
+    id: 7,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944319/5.mp4",
+  },
+  
+  {
+    id: 8,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944337/6.mp4",
   },
   {
-    id : 8,
-    video : video8
-    },
-  {
-    id : 9,
-    video : video9
+    id: 9,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944327/7.mp4",
   },
   {
-    id : 10,
-    video : video10
+    id: 10,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944273/9.mp4",
   },
   {
-    id : 11,
-    video : video11
+    id: 11,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944257/8.mp4",
   },
   {
-    id : 12,
-    video : video12
+    id: 12,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944324/10.mp4",
   },
   {
-    id : 13,
-    video : video13
-  }
+    id: 13,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944385/11.mp4",
+  },
+  {
+    id: 14,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795947671/Branding-v17.mp4",
+  },
+  {
+    id: 15,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795947671/Branding-v18.mp4",
+  },
+  {
+    id: 16,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795947956/SunAndBB.mp4",
+  },
+  {
+    id: 17,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795948665/Branding_compressed_by_happyscribe.com.mp4",
+  },
+  {
+    id: 18,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795949130/Vector-V1_1.mp4",
+  },
+  {
+    id: 19,
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795948973/Victor-V2.mp4",
+  },
 ];
 
 export default pVideo;
