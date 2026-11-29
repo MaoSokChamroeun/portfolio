@@ -48,7 +48,7 @@ const pVideo = [
   },
   {
     id: 12,
-    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795944324/10.mp4",
+    video: "https://res.cloudinary.com/dmmsgbl2f/video/upload/v1795961146/12.mp4",
   },
   {
     id: 13,

@@ -4,28 +4,57 @@ import pVideo from '../data/pVideo';
 
 const ACTIVE_VIDEO_EVENT = 'portfolio:active-video';
 
+function getModalThumbnail(videoSrc, explicitThumb) {
+  if (explicitThumb) return explicitThumb;
+  if (!videoSrc || typeof videoSrc !== 'string') return '';
+
+  if (videoSrc.includes('res.cloudinary.com') && videoSrc.includes('/video/upload/')) {
+    const transformed = videoSrc.replace(
+      '/video/upload/',
+      '/video/upload/so_1,w_540,h_960,c_fill,f_jpg,q_auto/'
+    );
+    return transformed.replace(/\.(mp4|mov|webm|m4v)(\?.*)?$/i, '.jpg$2');
+  }
+
+  return '';
+}
+
 export default function VideoModal({ project, onClose }) {
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  const [thumbError, setThumbError] = useState(false);
   const videoElRef = useRef(null);
 
   const videoList = useMemo(() => {
     if (!project) return [];
     if (Array.isArray(project.videos) && project.videos.length > 0) {
-      return project.videos.filter((v) => Boolean(v?.src));
+      return project.videos
+        .filter((v) => Boolean(v?.src))
+        .map((v, i) => ({
+          id: v.id ?? i + 1,
+          title: v.title || `Video ${i + 1}`,
+          src: v.src,
+          thumbnail: v.thumbnail || v.poster || project.thumbnail || project.poster || '',
+        }));
     }
     return pVideo
       .filter((item) => Boolean(item?.video))
       .map((item, i) => ({
         id: item.id ?? i + 1,
-        title: `Video ${i + 1}`,
+        title: item.title || `Video ${i + 1}`,
         src: item.video,
+        thumbnail: item.thumbnail || item.poster || project.thumbnail || project.poster || '',
       }));
   }, [project]);
 
   const currentVideo = videoList[activeVideoIndex] || null;
+  const resolvedThumbnail = useMemo(
+    () => getModalThumbnail(currentVideo?.src, currentVideo?.thumbnail),
+    [currentVideo?.src, currentVideo?.thumbnail]
+  );
+
   const scenes = useMemo(
     () => (Array.isArray(project?.scenes) ? project.scenes : []),
     [project]
@@ -39,6 +68,7 @@ export default function VideoModal({ project, onClose }) {
     setActiveVideoIndex(0);
     setIsPlaying(false);
     setVideoError(false);
+    setThumbError(false);
 
     // Pause all background grid videos so mobile hardware decoder is 100% free
     window.dispatchEvent(new CustomEvent(ACTIVE_VIDEO_EVENT, { detail: 'modal-active' }));
@@ -87,6 +117,7 @@ export default function VideoModal({ project, onClose }) {
     if (idx === activeVideoIndex) return;
     stopAndReleaseVideo();
     setVideoError(false);
+    setThumbError(false);
     setActiveVideoIndex(idx);
   };
 
@@ -107,6 +138,7 @@ export default function VideoModal({ project, onClose }) {
   if (!project) return null;
 
   const activeScene = scenes[activeSceneIndex] || null;
+  const showThumbnail = !isPlaying && resolvedThumbnail && !thumbError;
 
   return (
     <div
@@ -174,11 +206,21 @@ export default function VideoModal({ project, onClose }) {
 
             {currentVideo?.src ? (
               <>
+                {showThumbnail && (
+                  <img
+                    src={resolvedThumbnail}
+                    alt={currentVideo.title || project.title}
+                    onError={() => setThumbError(true)}
+                    className="absolute inset-0 z-[1] w-full h-full object-cover pointer-events-none"
+                  />
+                )}
+
                 {!videoError ? (
                   <video
                     ref={videoElRef}
                     key={currentVideo.src}
                     src={currentVideo.src}
+                    poster={resolvedThumbnail || undefined}
                     controls={isPlaying}
                     preload="none"
                     loop
@@ -189,7 +231,9 @@ export default function VideoModal({ project, onClose }) {
                       setVideoError(true);
                       setIsPlaying(false);
                     }}
-                    className="relative z-[1] w-full h-full object-cover"
+                    className={`relative z-[1] w-full h-full object-cover ${
+                      showThumbnail ? 'opacity-0' : 'opacity-100'
+                    }`}
                   />
                 ) : (
                   <div className="relative z-[1] my-auto px-4 text-center space-y-2">
